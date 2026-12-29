@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM php:8.4.26-fpm-bookworm@sha256:845c7ba3487a47607f12cd35d09ac0e0880e8703f92a54ad517b69faef136072 AS base
+FROM php:8.6.1-fpm-bookworm@sha256:fe7829b20fac2aa8cf4465eb1f8405f786ed6d597fba7e53040c0c74de3225fd AS base
 RUN apt-get update && apt-get install -y --no-install-recommends libicu-dev libpq-dev libzip-dev libfcgi-bin unzip git \
     && docker-php-ext-install -j"$(nproc)" intl pdo_pgsql opcache zip pcntl \
     && rm -rf /var/lib/apt/lists/*
@@ -30,7 +30,7 @@ COPY assets ./assets
 COPY templates ./templates
 RUN npm run check && npm run build
 
-FROM php:8.4.26-fpm-bookworm@sha256:845c7ba3487a47607f12cd35d09ac0e0880e8703f92a54ad517b69faef136072 AS runtime
+FROM php:8.6.1-fpm-bookworm@sha256:fe7829b20fac2aa8cf4465eb1f8405f786ed6d597fba7e53040c0c74de3225fd AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends libicu72 libpq5 libzip4 libfcgi-bin \
     && apt-mark manual libicu72 libpq5 libzip4 libfcgi-bin \
     && apt-get purge -y --auto-remove autoconf dpkg-dev g++ gcc make pkg-config re2c \
@@ -63,7 +63,7 @@ ENTRYPOINT ["runtime-entrypoint"]
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s CMD ["php-healthcheck"]
 CMD ["php-fpm"]
 
-FROM nginxinc/nginx-unprivileged:1.28-alpine@sha256:7377697a821c131a924a7105fafbe7414db4e9fcc77a6f08f776f33f141ec3f8 AS web
+FROM nginxinc/nginx-unprivileged:1.31-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e AS web
 ARG EXOPULSE_REVISION=unknown
 LABEL org.opencontainers.image.title="ExoPulse HTTP" org.opencontainers.image.revision=$EXOPULSE_REVISION
 COPY docker/nginx/production.conf /etc/nginx/conf.d/default.conf
