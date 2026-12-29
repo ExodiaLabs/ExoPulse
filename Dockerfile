@@ -10,7 +10,7 @@ COPY docker/php/healthcheck /usr/local/bin/php-healthcheck
 RUN mkdir -p var/cache var/log && chown -R www-data:www-data /app
 HEALTHCHECK --interval=15s --timeout=3s --start-period=10s CMD ["php-healthcheck"]
 
-FROM composer:2@sha256:af98f42dfff7c68ba8d53c2164fd9fde1087b7d449514baa38c418b1f6bc4bac AS composer
+FROM composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e AS composer
 
 FROM base AS dev
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
